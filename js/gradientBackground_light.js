@@ -1,9 +1,17 @@
-// —— gradientBackground.js ——
+// —— gradientBackground_light.js ——
 
-// 1) COLORS (tweak as needed)
-const color1 = new THREE.Color(0.7686, 0.7373, 0.5804); // beige
-const color2 = new THREE.Color(0.7647, 0.6235, 0.2706); // #C39F45
-const color3 = new THREE.Color(0.9880, 0.8700, 0.6630); // warm gold
+// 1) COLORS — defined ONLY in Webflow (variables collection "Theme"). Change them there.
+//    If a variable cannot be read, a warning is logged in the console and black is used.
+const bgEl = document.querySelector(".gradient-bg");
+const readCssColor = (name) => {
+  const value = getComputedStyle(bgEl).getPropertyValue(name).trim();
+  if (!value) console.warn(`[gradient] Webflow variable ${name} not found, using black.`);
+  return value || "#000000";
+};
+
+const color1 = new THREE.Color(readCssColor("--_theme---gradient_01"));
+const color2 = new THREE.Color(readCssColor("--_theme---gradient_02"));
+const color3 = new THREE.Color(readCssColor("--_theme---gradient_03"));
 
 // 2) SCENE, CAMERA, RENDERER
 const scene = new THREE.Scene();
@@ -18,9 +26,9 @@ camera.position.z = 6;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
-document.querySelector(".gradient-bg").appendChild(renderer.domElement);
+bgEl.appendChild(renderer.domElement);
 
-// 3) MAKE YOUR SHADER‑MESH
+// 3) MAKE YOUR SHADER-MESH
 function createPlane() {
   // match aspect on a 10×10 plane
   const aspect = window.innerWidth / window.innerHeight;
@@ -62,7 +70,7 @@ function createPlane() {
         return fract(sin(dot(st, vec2(12.9898,78.233))) * 43758.5453);
       }
 
-      // 5‑tap box blur of pattern()
+      // 5-tap box blur of pattern()
       float blurredPattern(vec2 uv) {
         // 'o' is roughly 4px in UV coords; bump up for stronger blur
         float o = (1.0 / min(u_resolution.x, u_resolution.y)) * 4.0;
