@@ -1,16 +1,30 @@
-// gradientBackground_transition.js
+// gradientBackground_full.js (dark → light transition)
 
 // —————————————————————————————
-// 1) DARK → LIGHT COLOR DEFINITIONS
+// 1) DARK → LIGHT COLORS — defined ONLY in Webflow (variables collection "Theme"). Change them there.
 // —————————————————————————————
-const color1Start = new THREE.Color(0.0, 0.0, 0.0); // black
-const color1End = new THREE.Color(0.7686, 0.7373, 0.5804); // beige
+// A CSS variable only has one value per element, so the start (Dark) and end (Light)
+// colors are read from two empty helper elements in the "gradient background" component:
+//   .gradient-probe-start  → Variable mode "Theme: Dark"
+//   .gradient-probe-end    → Variable mode "Theme: Light"
+// If a variable cannot be read, a warning is logged in the console and black is used.
+const probeStart = document.querySelector(".gradient-probe-start");
+const probeEnd = document.querySelector(".gradient-probe-end");
 
-const color2Start = new THREE.Color(0.1098, 0.1137, 0.1059); // #1C1D1B
-const color2End = new THREE.Color(0.7647, 0.6235, 0.2706); // #C39F45
+const readCssColor = (el, name) => {
+  const value = el ? getComputedStyle(el).getPropertyValue(name).trim() : "";
+  if (!value) console.warn(`[gradient] Webflow variable ${name} not found on its probe element, using black.`);
+  return value || "#000000";
+};
 
-const color3Start = new THREE.Color(0.0, 0.0, 0.0); // black
-const color3End = new THREE.Color(0.988, 0.870, 0.663); // warm gold
+const color1Start = new THREE.Color(readCssColor(probeStart, "--_theme---gradient_01"));
+const color1End = new THREE.Color(readCssColor(probeEnd, "--_theme---gradient_01"));
+
+const color2Start = new THREE.Color(readCssColor(probeStart, "--_theme---gradient_02"));
+const color2End = new THREE.Color(readCssColor(probeEnd, "--_theme---gradient_02"));
+
+const color3Start = new THREE.Color(readCssColor(probeStart, "--_theme---gradient_03"));
+const color3End = new THREE.Color(readCssColor(probeEnd, "--_theme---gradient_03"));
 
 // —————————————————————————————
 // 2) SET UP THREE.JS SCENE
@@ -117,7 +131,7 @@ window.addEventListener("resize", () => {
 });
 
 // —————————————————————————————
-// 6) SCROLL‐LINKED COLOR TWEEN
+// 6) SCROLL-LINKED COLOR TWEEN
 // —————————————————————————————
 gsap.registerPlugin(ScrollTrigger);
 
