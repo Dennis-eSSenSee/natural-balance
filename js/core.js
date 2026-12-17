@@ -9,76 +9,9 @@ console.log("[core.js] ▶️ Script start");
 // CUSTOM CURSOR //
 ///////////////////
 
-// 1) Auto-add .link-hover-std to **all** <a> elements
-function initLinkHoverStd() {
-  // apply to every link on the page
-  document.querySelectorAll('a').forEach(el => el.classList.add('link-hover-std'));
-
-  if (typeof gsap === 'undefined') {
-    console.warn('GSAP not found—hover animation skipped');
-    return;
-  }
-
-  // grab your custom cursor
-  const getCursor = () => document.querySelector('.cursor-out');
-
-  // delegated hover-in
-  document.addEventListener('mouseover', e => {
-    if (!e.target.closest('.link-hover-std')) return;
-    const cursor = getCursor();
-    if (cursor) {
-      gsap.to(cursor, { width: 64, height: 64, duration: 0.3, ease: 'power2.out' });
-    }
-  });
-
-  // delegated hover-out
-  document.addEventListener('mouseout', e => {
-    if (!e.target.closest('.link-hover-std')) return;
-    const cursor = getCursor();
-    if (cursor) {
-      gsap.to(cursor, { width: 24, height: 24, duration: 0.3, ease: 'power2.out' });
-    }
-  });
-}
-
-// run immediately (Slater will inject it at the right time)
-initLinkHoverStd();
-
-// ===== custom cursor follow =====
-;
-(function () {
-  const cursorIn = document.querySelector('.cursor-in');
-  const cursorOut = document.querySelector('.cursor-out');
-  if (!cursorIn || !cursorOut) return;
-
-  // reparent to body so they're never clipped
-  //document.body.appendChild(cursorIn);
-  //document.body.appendChild(cursorOut);
-
-  let mouseX = 0,
-    mouseY = 0;
-  let outX = 0,
-    outY = 0;
-  const lag = 0.2; // smaller = tighter following
-
-  document.addEventListener('mousemove', e => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    // position the inner dot instantly:
-    cursorIn.style.left = `${mouseX}px`;
-    cursorIn.style.top = `${mouseY}px`;
-  });
-
-  function animate() {
-    // ease the outer circle toward the pointer
-    outX += (mouseX - outX) * lag;
-    outY += (mouseY - outY) * lag;
-    cursorOut.style.left = `${outX}px`;
-    cursorOut.style.top = `${outY}px`;
-    requestAnimationFrame(animate);
-  }
-  animate();
-})();
+// De custom cursor (volgen + hover) draait nu volledig via Webflow GSAP-interacties:
+// "Cursor - stip volgt muis", "Cursor - ring volgt muis",
+// "Cursor - hover links" en "Cursor - hover kaarten".
 
 //////////////////
 // DATA ATT ANI //
