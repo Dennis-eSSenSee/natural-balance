@@ -49,6 +49,13 @@ function initHomeAnimations() {
   // If user prefers reduced motion, just reveal and skip everything
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.body.classList.remove("no-scroll");
+    // the About ScrollTrigger that normally removes these is never created here
+    window.removeEventListener("wheel", preventScroll);
+    window.removeEventListener("touchmove", preventScroll);
+    // core.js hides these; the hero animation that would reveal them is skipped
+    document
+      .querySelectorAll("[data-prevent-flicker='true']")
+      .forEach(el => el.style.setProperty("visibility", "visible"));
     return;
   }
 
@@ -64,9 +71,9 @@ function initHomeAnimations() {
       return gsap.timeline();
     }
 
-    const rounds = 3;
-    const breathDuration = 4;
-    const getReadyDuration = 4;
+    const rounds = 2;
+    const breathDuration = 3;
+    const getReadyDuration = 3;
     const tl = gsap.timeline();
 
     tl.set(inhaleExhaleText, { textContent: "get ready", opacity: 1 })
@@ -401,72 +408,6 @@ function initHomeAnimations() {
     window.addEventListener("scroll", scheduleBlur);
   }
 
-  //////////////////////
-  //// CONNECT FORM ////
-  //////////////////////
-  function quotesText() {
-    new SplitType(".quote_txt, .quote_name", {
-      types: "lines, words",
-      tagName: "span"
-    });
-    if (typeof $ === "function") {
-      $(".quote_txt .word, .quote_name .word")
-        .wrap("<div class='line_mask'></div>");
-    }
-  }
-  quotesText();
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 768) quotesText();
-  });
-
-  let currentIndex = 0;
-  const quotes = document.querySelectorAll(".quote_wrapper");
-  const numQuotes = quotes.length;
-  quotes.forEach((q, i) => gsap.set(q, { autoAlpha: i === 0 ? 1 : 0 }));
-
-  function animateQuote(dir) {
-    const next = (currentIndex + dir + numQuotes) % numQuotes;
-    const cur = quotes[currentIndex],
-      nxt = quotes[next];
-    gsap.to(cur.querySelectorAll(".quote_txt .word"), {
-      yPercent: -110,
-      stagger: 0.025,
-      duration: 0.5,
-      ease: "power2.out"
-    });
-    gsap.to(cur.querySelectorAll(".quote_name .word"), {
-      yPercent: -110,
-      stagger: 0.025,
-      duration: 0.5,
-      ease: "power2.out",
-      onComplete: () => gsap.set(cur, { autoAlpha: 0 })
-    });
-    gsap.fromTo(nxt.querySelectorAll(".quote_txt .word"), { yPercent: 110 }, {
-      yPercent: 0,
-      stagger: 0.025,
-      duration: 0.5,
-      ease: "power2.out",
-      onStart: () => gsap.set(nxt, { autoAlpha: 1 })
-    });
-    gsap.fromTo(nxt.querySelectorAll(".quote_name .word"), { yPercent: 110 }, {
-      yPercent: 0,
-      stagger: 0.025,
-      duration: 0.5,
-      ease: "power2.out",
-      delay: 0.5
-    });
-    currentIndex = next;
-  }
-  document.querySelector(".next-arrow")?.addEventListener("click", () => animateQuote(1));
-  document.querySelector(".prev-arrow")?.addEventListener("click", () => animateQuote(-1));
-
-  function setContainerHeight() {
-    let mh = 0;
-    quotes.forEach(q => mh = Math.max(mh, q.offsetHeight));
-    const ct = document.querySelector(".quotes_container");
-    if (ct) ct.style.height = `${mh}px`;
-  }
-  setContainerHeight();
-  window.addEventListener("resize", setContainerHeight);
-
+  // NOTE: the Connect Form quotes carousel lives in core.js (loaded on every page).
+  // It used to be duplicated here, which doubled every click and the SplitType wrapping.
 }
