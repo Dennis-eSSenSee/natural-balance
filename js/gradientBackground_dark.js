@@ -1,9 +1,17 @@
 // gradientBackground_dark.js
 
-// 1) COLORS (adjust these if you like)
-const color1 = new THREE.Color(0.0, 0.0, 0.0); // pure black
-const color2 = new THREE.Color(0.1098, 0.1137, 0.1059); // #1C1D1B, very dark charcoal
-const color3 = new THREE.Color(0.0, 0.0, 0.0); // pure black again
+// 1) COLORS — defined ONLY in Webflow (variables collection "Theme"). Change them there.
+//    If a variable cannot be read, a warning is logged in the console and black is used.
+const bgEl = document.querySelector(".gradient-bg");
+const readCssColor = (name) => {
+  const value = getComputedStyle(bgEl).getPropertyValue(name).trim();
+  if (!value) console.warn(`[gradient] Webflow variable ${name} not found, using black.`);
+  return value || "#000000";
+};
+
+const color1 = new THREE.Color(readCssColor("--_theme---gradient_01"));
+const color2 = new THREE.Color(readCssColor("--_theme---gradient_02"));
+const color3 = new THREE.Color(readCssColor("--_theme---gradient_03"));
 
 // 2) SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
@@ -18,7 +26,7 @@ camera.position.z = 6;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
-document.querySelector('.gradient-bg').appendChild(renderer.domElement);
+bgEl.appendChild(renderer.domElement);
 
 // 3) BUILD THE SHADER PLANE
 function createPlane() {
@@ -48,7 +56,7 @@ function createPlane() {
       uniform vec2 u_resolution;
       varying vec2 vUv;
 
-      // original “arrow‐shaped” pattern
+      // original “arrow-shaped” pattern
       float pattern(vec2 uv) {
         return 0.5 + 0.5 * sin(
           uv.x * 5.0 + u_time * 0.6 +
@@ -61,7 +69,7 @@ function createPlane() {
         return fract(sin(dot(st, vec2(12.9898,78.233))) * 43758.5453);
       }
 
-      // 5‐tap box blur of pattern()
+      // 5-tap box blur of pattern()
       float blurredPattern(vec2 uv) {
         // “o” ~ 4px in UV coords
         float o = (1.0 / min(u_resolution.x, u_resolution.y)) * 4.0;
@@ -102,7 +110,7 @@ function animate() {
 animate();
 
 // 5) HANDLE RESIZE (update both camera, renderer, resolution & rebuild mesh)
-window.addEventListener('resize', () => {
+window.addEventListener("resize", () => {
   const w = window.innerWidth,
     h = window.innerHeight;
   renderer.setSize(w, h);
