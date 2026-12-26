@@ -3,6 +3,9 @@
 // White half = light, dark half = dark. The half that is switched on is dimmed.
 // The choice is remembered for the next page and the next visit.
 //
+// On a page with the big logo (.hero_logo) the yin-yang is part of that logo. A small one appears
+// at the top center as soon as the logo is scrolled away, and on pages without the big logo.
+//
 // COLORS are defined ONLY in Webflow (variables collection "Theme", modes Light / Dark).
 // This script copies those two modes to every element that follows the page theme.
 // Load it BEFORE gradientBackground.js, so the background starts in the right color.
@@ -14,6 +17,7 @@
     ".section_title_01", ".heading-14", ".services_card_content", ".one-pager",
     ".body-2", ".u_theme_dark", ".gradient-bg"
   ];
+  const INSTRUCTION = "Tap the light or dark side"; // shown below the logo
   const STORAGE_KEY = "nb-theme";
   const root = document.documentElement;
   const nav = document.querySelector(".navigation");
@@ -79,12 +83,26 @@
     html[data-theme="dark"] .services_cta_circ_inner path { stroke: var(--dark); }
 
     .theme_toggle {
-      position: fixed; z-index: 11; top: 0; right: 0;
+      position: fixed; z-index: 7; left: 50%; margin-left: -24px; /* below the opened menu */
       width: 48px; height: 48px;
-      transition: transform .8s cubic-bezier(.65, 0, .35, 1);
     }
     .theme_toggle svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    html[data-theme="dark"] .theme_toggle { transform: rotate(180deg); }
+    .theme_spin { transition: transform .8s cubic-bezier(.65, 0, .35, 1); }
+    html[data-theme="dark"] .theme_spin { transform: rotate(180deg); }
+
+    /* The logo: letters are dark on the white half and white on the dark half */
+    .hero_logo.has-theme { position: relative; z-index: 2; }
+    .hero_logo.has-theme svg { display: block; overflow: visible; }
+    .theme_letters { pointer-events: none; }
+    html[data-theme] .hero_logo .theme_letters.on-light path { fill: var(--dark, #1a1a1a); }
+    html[data-theme] .hero_logo .theme_letters.on-dark path { fill: var(--_greyscale---white, #fff); }
+    .theme_hint {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      margin-top: 10px; white-space: nowrap; pointer-events: none;
+      color: var(--_theme---text); -webkit-text-stroke-width: 0;
+      font-size: 14px; line-height: 1.2;
+    }
+
     .theme_half { cursor: pointer; outline: none; transition: opacity .4s ease; }
     .theme_half[aria-pressed="true"] { opacity: .35; cursor: default; }
     .theme_half[aria-pressed="false"]:hover { opacity: .8; }
@@ -96,32 +114,75 @@
 
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; }
     @media (prefers-reduced-motion: reduce) {
-      .theme_toggle, .theme_half { transition: none; }
+      .theme_spin, .theme_half { transition: none; }
     }
   `;
 
   // 4) THE BUTTON. Each half is the big S shape plus the small dot that lies in the other half.
   const S_LIGHT = "M50 2 A48 48 0 0 0 50 98 A24 24 0 0 0 50 50 A24 24 0 0 1 50 2 Z";
   const S_DARK = "M50 2 A48 48 0 0 1 50 98 A24 24 0 0 0 50 50 A24 24 0 0 1 50 2 Z";
-  const toggle = document.createElement("div");
-  toggle.className = "theme_toggle";
-  toggle.setAttribute("role", "group");
-  toggle.setAttribute("aria-label", "Light or dark mode");
-  toggle.innerHTML = `
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  const LABEL = "Light or dark mode";
+  // dot = distance from the center to each dot, size = radius of the dots
+  const yinYang = (dot, size) => `
+    <g class="theme_spin" style="transform-origin: 50px 50px">
       <g class="theme_half" data-theme-set="light" role="button" tabindex="0" aria-label="Light mode">
         <path class="theme_white" d="${S_LIGHT}"/>
-        <circle class="theme_black" cx="50" cy="74" r="7"/>
+        <circle class="theme_black" cx="50" cy="${50 + dot}" r="${size}"/>
         <path class="theme_focus" d="${S_LIGHT}"/>
       </g>
       <g class="theme_half" data-theme-set="dark" role="button" tabindex="0" aria-label="Dark mode">
         <path class="theme_black" d="${S_DARK}"/>
-        <circle class="theme_white" cx="50" cy="26" r="7"/>
+        <circle class="theme_white" cx="50" cy="${50 - dot}" r="${size}"/>
         <path class="theme_focus" d="${S_DARK}"/>
       </g>
+    </g>`;
+
+  // 4a) The small one, always at the top center
+  const toggle = document.createElement("div");
+  toggle.className = "theme_toggle";
+  toggle.setAttribute("role", "group");
+  toggle.setAttribute("aria-label", LABEL);
+  toggle.innerHTML = `
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      ${yinYang(24, 7)}
       <circle class="theme_ring" cx="50" cy="50" r="48"/>
     </svg>`;
-  const halves = toggle.querySelectorAll(".theme_half");
+
+  // 4b) The one in the logo: it takes the place of the gold circle, behind the letters
+  const logo = document.querySelector(".hero_logo");
+  function buildLogo() {
+    const svg = logo && logo.querySelector("svg");
+    const circle = svg && svg.querySelector("circle");
+    if (!circle) return false;
+    const letters = [...svg.querySelectorAll('path[fill="white"]')].map((p) => p.outerHTML).join("");
+    const gold = circle.getAttribute("stroke");
+    // The yin-yang is drawn in a 100 x 100 box; move its center to the center of the circle
+    const move = `translate(${circle.getAttribute("cx") - 50} ${circle.getAttribute("cy") - 50})`;
+    const clip = (id, shape) => `<clipPath id="${id}"><path class="theme_spin"
+      style="transform-origin: 50px 50px" d="${shape}"/></clipPath>`;
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", `Natural Balance. ${LABEL}`);
+    svg.innerHTML = `
+      <defs>${clip("theme_clip_light", S_LIGHT)}${clip("theme_clip_dark", S_DARK)}</defs>
+      <g transform="${move}">
+        ${yinYang(29, 5)}
+        <circle cx="50" cy="50" r="48.5" stroke="${gold}" pointer-events="none"/>
+      </g>
+      <g class="theme_letters">${letters}</g>
+      <g transform="${move}" class="theme_letters on-light"><g clip-path="url(#theme_clip_light)">
+        <g transform="${move.replace(/-?[\d.]+/g, (n) => -n)}">${letters}</g></g></g>
+      <g transform="${move}" class="theme_letters on-dark"><g clip-path="url(#theme_clip_dark)">
+        <g transform="${move.replace(/-?[\d.]+/g, (n) => -n)}">${letters}</g></g></g>`;
+    logo.classList.add("has-theme");
+    const hint = document.createElement("div");
+    hint.className = "theme_hint";
+    hint.textContent = INSTRUCTION;
+    logo.appendChild(hint);
+    return true;
+  }
+  const inLogo = buildLogo();
+  const halves = [...toggle.querySelectorAll(".theme_half"),
+    ...(inLogo ? logo.querySelectorAll(".theme_half") : [])];
 
   // 5) SWITCH
   function apply(theme) {
@@ -147,21 +208,24 @@
     });
   });
 
-  // 6) PLACE IT next to the menu button (on phones: top left, because the logo is in between),
-  //    and let it appear together with that button
+  // 6) SMALL ONE: same height as the menu button. It appears together with that button,
+  //    but stays away as long as the logo with the big yin-yang is in view.
+  let logoInView = inLogo;
   function place() {
-    if (!menuButton) return;
+    if (!menuButton) { toggle.style.top = "16px"; return; }
     const box = menuButton.getBoundingClientRect();
-    const right = root.clientWidth - box.right;
-    toggle.style.right = window.innerWidth < 768
-      ? `${root.clientWidth - right - 48}px`
-      : `${right + box.width + 12}px`;
-    toggle.style.top = `${box.top + box.height / 2 - 24}px`;
+    toggle.style.top = `${Math.max(4, box.top + box.height / 2 - 24)}px`;
   }
-  function followMenuButton() {
-    const opacity = menuButton ? getComputedStyle(menuButton).opacity : "1";
+  function showOrHide() {
+    const opacity = logoInView ? "0" : menuButton ? getComputedStyle(menuButton).opacity : "1";
     toggle.style.opacity = opacity;
     toggle.style.visibility = opacity === "0" ? "hidden" : "visible";
+  }
+  if (inLogo) {
+    new IntersectionObserver((entries) => {
+      logoInView = entries[entries.length - 1].isIntersecting;
+      showOrHide();
+    }).observe(logo.querySelector("svg"));
   }
 
   const startTheme = savedTheme() || pageTheme();
@@ -169,12 +233,12 @@
   nav.appendChild(toggle);
   apply(startTheme);
   place();
-  followMenuButton();
+  showOrHide();
   window.addEventListener("resize", place);
   window.addEventListener("load", place);
   if (menuButton) {
     new ResizeObserver(place).observe(menuButton);
-    new MutationObserver(() => { followMenuButton(); place(); })
+    new MutationObserver(() => { showOrHide(); place(); })
       .observe(menuButton, { attributes: true, attributeFilter: ["style", "class"] });
   }
 })();
