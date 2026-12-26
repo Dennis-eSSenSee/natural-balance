@@ -147,11 +147,15 @@
     });
   });
 
-  // 6) PLACE IT next to the menu button, and let it appear together with that button
+  // 6) PLACE IT next to the menu button (on phones: top left, because the logo is in between),
+  //    and let it appear together with that button
   function place() {
     if (!menuButton) return;
     const box = menuButton.getBoundingClientRect();
-    toggle.style.right = `${root.clientWidth - box.left + 12}px`;
+    const right = root.clientWidth - box.right;
+    toggle.style.right = window.innerWidth < 768
+      ? `${root.clientWidth - right - 48}px`
+      : `${right + box.width + 12}px`;
     toggle.style.top = `${box.top + box.height / 2 - 24}px`;
   }
   function followMenuButton() {
