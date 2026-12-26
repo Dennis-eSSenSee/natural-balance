@@ -2,7 +2,7 @@
 //
 // Light or dark is chosen in Webflow, not here: set the variable mode "Theme" (Light / Dark)
 // on .gradient-bg or on an element around it, for example the body.
-// The colors are read once, when the page loads.
+// The colors are read when the page loads, and again when themeToggle.js switches light / dark.
 
 // 1) COLORS — defined ONLY in Webflow (variables collection "Theme"). Change them there.
 //    If a variable cannot be read, a warning is logged in the console and black is used.
@@ -16,6 +16,12 @@ const readCssColor = (name) => {
 const color1 = new THREE.Color(readCssColor("--_theme---gradient_01"));
 const color2 = new THREE.Color(readCssColor("--_theme---gradient_02"));
 const color3 = new THREE.Color(readCssColor("--_theme---gradient_03"));
+
+window.addEventListener("themechange", () => {
+  color1.set(readCssColor("--_theme---gradient_01"));
+  color2.set(readCssColor("--_theme---gradient_02"));
+  color3.set(readCssColor("--_theme---gradient_03"));
+});
 
 // 2) SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
