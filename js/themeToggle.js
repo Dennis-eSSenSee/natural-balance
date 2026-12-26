@@ -71,6 +71,9 @@
     html[data-theme] :is(.hero_logo, .nav_but, .counter_txt_current, .section_title_line,
       .services_card_content_cta, .cards_arrow:not(:hover)) { color: var(--_theme---text); }
     html[data-theme] .hero_logo { -webkit-text-stroke-color: var(--_theme---text); }
+    html[data-theme] .hero_logo path[fill="white"] { fill: var(--_theme---text); }
+    html[data-theme] .wave path { stroke: var(--_theme---text); }
+    html[data-theme="light"] #breathing-rings-3d canvas { filter: invert(1); } /* drawn in white */
     html[data-theme] .nav_but { border-color: var(--_theme---text); }
 
     .theme_toggle {
