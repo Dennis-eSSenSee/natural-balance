@@ -220,12 +220,19 @@
     const opacity = logoInView ? "0" : menuButton ? getComputedStyle(menuButton).opacity : "1";
     toggle.style.opacity = opacity;
     toggle.style.visibility = opacity === "0" ? "hidden" : "visible";
+    // Not clickable while the intro still hides the logo
+    if (inLogo) {
+      logo.querySelector("svg").style.visibility =
+        getComputedStyle(logo).opacity === "0" ? "hidden" : "visible";
+    }
   }
   if (inLogo) {
     new IntersectionObserver((entries) => {
       logoInView = entries[entries.length - 1].isIntersecting;
       showOrHide();
     }).observe(logo.querySelector("svg"));
+    new MutationObserver(showOrHide)
+      .observe(logo, { attributes: true, attributeFilter: ["style"] });
   }
 
   const startTheme = savedTheme() || pageTheme();
