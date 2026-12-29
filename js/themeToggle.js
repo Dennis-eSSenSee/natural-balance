@@ -24,9 +24,9 @@
   // Elements with a fixed text color in Webflow, that should get the text color of the theme.
   const FOLLOW_TEXT = [
     ".nav_but", ".counter_txt_current", ".section_title_line", ".section_intro",
-    ".services_card_content_cta", ".cards_arrow:not(:hover)", ".heading_service",
+    ".services_card_content_cta", ".cards_arrow:not(:hover)", ".heading_service:not(.outline)",
     ".hero_sub_wrapper", ".service_category_wrapper", ".hero_visual_scroll",
-    ".txt_concept_line", ".service_section_txt", ".body_large.dark", ".website h2:not([class])"
+    ".txt_concept_line", ".service_section_txt", ".service_intro_heading", ".body_large.dark", ".website h2:not([class])"
   ];
   // The letters of the logo, drawn in a box of 157 x 100. The circle has its center at 78, 50.
   const LETTERS = [
@@ -93,7 +93,8 @@
     html[data-theme] .hero_visual_scroll_line { background-color: var(--_theme---text); }
     html[data-theme] .wave path { stroke: var(--_theme---text); }
     html[data-theme="light"] #breathing-rings-3d canvas { filter: invert(1); } /* drawn in white */
-    html[data-theme] :is(.nav_but, .cards_arrow, .services_cta_circ_outer) { border-color: var(--_theme---text); }
+    html[data-theme] :is(.nav_but, .cards_arrow, .hero_visual_scroll,
+      .services_cta_circ_outer) { border-color: var(--_theme---text); }
     html[data-theme] .services_cta_circ_inner { background-color: var(--_theme---text); }
     html[data-theme="dark"] .services_cta_circ_inner path { stroke: var(--dark); }
 
@@ -110,8 +111,9 @@
     .theme_logo svg { display: block; width: 100%; height: auto; overflow: visible; }
     .theme_logo { position: relative; z-index: 2; }
     .theme_logo.is-page {
-      position: absolute; top: 12px; left: 50%; width: 110px; margin-left: -55px;
+      position: absolute; top: 12px; left: 50%; width: 130px; margin-left: -65px;
     }
+    @media (max-width: 479px) { .theme_logo.is-page { width: 110px; margin-left: -55px; } }
     .theme_letters { pointer-events: none; fill: var(--_theme---text); }
     .theme_letters.on-light { fill: var(--dark, #1a1a1a); }
     .theme_letters.on-dark { fill: var(--_greyscale---white, #fff); }
