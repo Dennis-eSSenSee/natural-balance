@@ -1,4 +1,4 @@
-// gradientBackground.js (replaces gradientBackground_light.js and gradientBackground_dark.js)
+// gradientBackground.js — the moving background, for light and dark (replaces gradientBackground_dark.js)
 //
 // Light or dark is chosen in Webflow, not here: set the variable mode "Theme" (Light / Dark)
 // on .gradient-bg or on an element around it, for example the body.
